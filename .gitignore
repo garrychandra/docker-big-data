@@ -1,0 +1,31 @@
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+*.local
+
+# Logs and temp files
+*.log
+*.pid
+*.tmp
+*.swp
+
+# Python cache (Airflow/plugins/scripts if added later)
+__pycache__/
+*.py[cod]
+
+# Docker runtime state (databases, HDFS blocks, WAL, etc.)
+data/**
+!data/**/.gitkeep
+
+# Airflow runtime artifacts
+airflow-webserver.pid
+airflow-scheduler.pid
+
+# Optional local overrides
+docker-compose.override.yml

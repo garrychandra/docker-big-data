@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://namenode:9000</value>
+  </property>
+<property><name>fs.defaultFS</name><value>hdfs://2a47a66d6cba:8020</value></property>
+<property><name>fs.defaultFS</name><value>hdfs://2a47a66d6cba:8020</value></property>
+</configuration>
