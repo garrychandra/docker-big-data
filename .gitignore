@@ -19,9 +19,6 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 
-# Docker runtime state (databases, HDFS blocks, WAL, etc.)
-data/**
-!data/**/.gitkeep
 
 # Airflow runtime artifacts
 airflow-webserver.pid
