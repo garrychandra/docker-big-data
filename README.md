@@ -19,6 +19,45 @@ From the project root:
 docker compose up -d
 ```
 
+## Fresh Start Guide (New Clone)
+
+Use this when running the project for the first time in a new directory.
+
+1. Start from project root and make sure old containers are gone:
+
+```bash
+docker compose down
+```
+
+2. Clean metastore and Airflow Postgres data folders for a true first boot.
+This resets local metadata state:
+
+```powershell
+Remove-Item -Recurse -Force .\data\postgres\* -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force .\data\airflow\postgres\* -ErrorAction SilentlyContinue
+```
+
+3. Start core dependencies first:
+
+```bash
+docker compose up -d namenode datanode hive-metastore-postgresql postgres-airflow hive-hdfs-init hive-schema-init
+```
+
+4. Start Hive services and then the rest of the stack:
+
+```bash
+docker compose up -d hive-metastore hive-server
+docker compose up -d
+```
+
+5. Verify:
+
+```bash
+docker compose ps
+docker logs --tail 80 hive-metastore
+docker logs --tail 80 hive-server
+```
+
 ## Quick Health Checks
 
 ```bash
@@ -46,6 +85,8 @@ docker exec -it hive-server /opt/hive/bin/beeline -u "jdbc:hive2://localhost:100
 ## Notes
 
 - Runtime data under `data/` is ignored by Git.
+- If `hive-metastore-postgresql` restarts with `initdb: directory "/var/lib/postgresql/data" exists but is not empty`, clean `data/postgres` and start again.
+- Hive schema init now runs automatically via `hive-schema-init` during startup.
 - If Hive startup ever races HDFS, re-run:
 
 ```bash
