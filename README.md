@@ -77,10 +77,39 @@ docker exec -it hive-server /opt/hive/bin/beeline -u "jdbc:hive2://localhost:100
 ## Useful Service URLs
 
 - NameNode UI: http://localhost:9870
+- DataNode UI: http://localhost:9864
 - ResourceManager UI: http://localhost:8088
+- NodeManager UI: http://localhost:8042
+- Job History UI: http://localhost:8188
+- HiveServer2 Web UI: http://localhost:10002
 - Spark Master UI: http://localhost:8080
 - Spark Worker UI: http://localhost:8081
 - Airflow UI: http://localhost:8090
+- Kafka broker (client TCP endpoint): localhost:9092
+- Kafka broker (internal TCP endpoint): localhost:29092
+- MySQL (for Sqoop source DB, TCP endpoint): localhost:3306
+
+## Kafka and Sqoop Checks (No Web UI)
+
+Kafka and Sqoop do not expose browser dashboards in this stack by default.
+
+Check Kafka topics:
+
+```bash
+docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --list
+```
+
+Check Sqoop installation:
+
+```bash
+docker exec -it sqoop sqoop version
+```
+
+Optional Sqoop source connectivity check:
+
+```bash
+docker exec -it sqoop bash -lc "sqoop list-databases --connect jdbc:mysql://mysql:3306 --username sqoop --password sqoop123"
+```
 
 ## Notes
 
