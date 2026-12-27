@@ -1,61 +1,35 @@
-# Docker Big Data Stack Runbook
+# Docker Compose lab for Hadoop, Spark and Hive
 
-This project runs Hadoop (HDFS/YARN), Hive, Kafka, Spark, Airflow, MySQL, and Sqoop using Docker Compose.
+I use this lab to bring up a small data platform locally and check each service independently.
 
-## Must-Have Files
+| Component | Role |
+| --- | --- |
+| HDFS and YARN | Store files and manage cluster resources |
+| Hive and PostgreSQL | Query tables and keep their metadata |
+| Kafka and ZooKeeper | Run a local message broker |
+| Spark | Run distributed processing jobs |
+| Airflow | Schedule tasks and inspect runs |
+| MySQL and Sqoop | Test relational data imports |
 
-These files are required to bring the stack up reliably:
+This is an isolated coursework environment. The configuration contains public lab passwords. Never reuse them on a real system. The original Compose file publishes ports on all host interfaces. Use an isolated environment and keep the services off public networks.
 
-- `docker-compose.yml`
-- `config/hadoop/core-site.xml`
-- `config/hadoop/hadoop.env`
-- `config/hive/hive-site.xml`
+## First start
 
-## Start The Stack
-
-From the project root:
-
-```bash
-docker compose up -d
-```
-
-## Fresh Start Guide (New Clone)
-
-Use this when running the project for the first time in a new directory.
-
-1. Start from project root and make sure old containers are gone:
+Run these commands from the repository root with Docker Compose v2 or newer. Stop any other lab using the same ports first, including the weather project.
 
 ```bash
-docker compose down
-```
-
-2. Clean metastore and Airflow Postgres data folders for a true first boot.
-This resets local metadata state:
-
-```powershell
-Remove-Item -Recurse -Force .\data\postgres\* -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force .\data\airflow\postgres\* -ErrorAction SilentlyContinue
-```
-
-3. Start core dependencies first:
-
-```bash
+docker compose config --quiet
 docker compose up -d namenode datanode hive-metastore-postgresql postgres-airflow hive-hdfs-init hive-schema-init
+docker compose ps -a
+docker compose logs --tail 30 hive-hdfs-init hive-schema-init
 ```
 
-4. Start Hive services and then the rest of the stack:
+Wait for both initialization jobs to exit successfully. If either fails, inspect the logs before continuing.
 
 ```bash
-docker compose up -d hive-metastore hive-server
 docker compose up -d
-```
-
-5. Verify:
-
-```bash
-docker compose ps
-docker logs --tail 80 hive-metastore
-docker logs --tail 80 hive-server
+docker compose ps -a
+docker compose logs --tail 50 hive-metastore hive-server
 ```
 
 ## Quick Health Checks
@@ -86,7 +60,7 @@ docker exec -it hive-server /opt/hive/bin/beeline -u "jdbc:hive2://localhost:100
 - Spark Worker UI: http://localhost:8081
 - Airflow UI: http://localhost:8090
 - Kafka broker (client TCP endpoint): localhost:9092
-- Kafka broker (internal TCP endpoint): localhost:29092
+- Kafka broker (inside the Compose network): kafka:29092
 - MySQL (for Sqoop source DB, TCP endpoint): localhost:3306
 
 ## Kafka and Sqoop Checks (No Web UI)
@@ -105,19 +79,8 @@ Check Sqoop installation:
 docker exec -it sqoop sqoop version
 ```
 
-Optional Sqoop source connectivity check:
+## Stopping and troubleshooting
 
-```bash
-docker exec -it sqoop bash -lc "sqoop list-databases --connect jdbc:mysql://mysql:3306 --username sqoop --password sqoop123"
-```
+Use `docker compose stop` to pause services and `docker compose start` to resume them. The bind mounts under `data/` contain local state. Back up that directory before changing storage settings.
 
-## Notes
-
-- Runtime data under `data/` is ignored by Git.
-- If `hive-metastore-postgresql` restarts with `initdb: directory "/var/lib/postgresql/data" exists but is not empty`, clean `data/postgres` and start again.
-- Hive schema init now runs automatically via `hive-schema-init` during startup.
-- If Hive startup ever races HDFS, re-run:
-
-```bash
-docker compose up -d --force-recreate hive-hdfs-init hive-metastore hive-server
-```
+If the metastore fails, inspect `docker compose logs hive-metastore-postgresql hive-schema-init` and check permissions on the PostgreSQL data directory. For HDFS startup issues, check `docker compose logs namenode datanode hive-hdfs-init`. Keep existing database files intact while diagnosing startup problems.
